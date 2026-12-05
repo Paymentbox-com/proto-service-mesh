@@ -3,10 +3,10 @@
 module ProtoServiceMesh
   # The start of an outgoing metadata key that is a transport option. A client
   # method passes each such key, with the prefix removed, to the transport's
-  # request or publish options, and sends the other keys as message metadata.
-  # Reply metadata never carries such keys. The match is exact and
-  # case-sensitive.
-  OPTION_PREFIX = "Mesh-Option-"
+  # request or publish options, which the transport reads before the target's
+  # metadata, and sends the other keys as message metadata. Reply metadata
+  # never carries such keys. The match is exact and case-sensitive.
+  TRANSPORT_OPTION_PREFIX = "Transport-Option-"
 
   # Metadata keys and values the specification fixes on every message.
   module Wire
@@ -62,14 +62,14 @@ module ProtoServiceMesh
     private_class_method :deprecated?
 
     # Splits +metadata+ into the message metadata and the transport options:
-    # the keys that start with OPTION_PREFIX become options with the prefix
+    # the keys that start with TRANSPORT_OPTION_PREFIX become options with the prefix
     # removed. Returns [metadata, options], both new Hashes.
     def self.split_options(metadata)
       options = {}
       rest = {}
       metadata.to_h.each do |key, value|
-        if key.to_s.start_with?(OPTION_PREFIX)
-          options[key.to_s.delete_prefix(OPTION_PREFIX)] = value
+        if key.to_s.start_with?(TRANSPORT_OPTION_PREFIX)
+          options[key.to_s.delete_prefix(TRANSPORT_OPTION_PREFIX)] = value
         else
           rest[key] = value
         end
@@ -77,7 +77,7 @@ module ProtoServiceMesh
       [rest, options]
     end
 
-    # A copy of +metadata+ without the keys that start with OPTION_PREFIX.
+    # A copy of +metadata+ without the keys that start with TRANSPORT_OPTION_PREFIX.
     def self.without_options(metadata)
       split_options(metadata).first
     end

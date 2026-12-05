@@ -7,11 +7,13 @@ require 'google/protobuf'
 require 'google/protobuf/descriptor_pb'
 
 
-descriptor_data = "\n\x12mesh/options.proto\x12\x04mesh\x1a google/protobuf/descriptor.proto*\x1c\n\x04Kind\x12\t\n\x05ROUTE\x10\x00\x12\t\n\x05TOPIC\x10\x01::\n\x04kind\x12\x1e.google.protobuf.MethodOptions\x18\xd1\x86\x03 \x01(\x0e\x32\n.mesh.Kind:8\n\x0e\x63onsumer_group\x12\x1e.google.protobuf.MethodOptions\x18\xd2\x86\x03 \x01(\t:1\n\ttransport\x12\x1c.google.protobuf.FileOptions\x18\xd4\x86\x03 \x01(\t:3\n\x0broot_prefix\x12\x1c.google.protobuf.FileOptions\x18\xd5\x86\x03 \x01(\tB=Z;github.com/Paymentbox-com/proto-service-mesh-go/meshoptionsb\x06proto3"
+descriptor_data = "\n\x12mesh/options.proto\x12\x04mesh\x1a google/protobuf/descriptor.proto\"-\n\x0fTransportOption\x12\x0b\n\x03key\x18\x01 \x01(\t\x12\r\n\x05value\x18\x02 \x01(\t\"\xa1\x01\n\x08Template\x12\x0c\n\x04name\x18\x01 \x01(\t\x12\x1d\n\x04kind\x18\x02 \x01(\x0e\x32\n.mesh.KindH\x00\x88\x01\x01\x12\x1b\n\x0e\x63onsumer_group\x18\x03 \x01(\tH\x01\x88\x01\x01\x12/\n\x10transport_option\x18\x04 \x03(\x0b\x32\x15.mesh.TransportOptionB\x07\n\x05_kindB\x11\n\x0f_consumer_group*\x1c\n\x04Kind\x12\t\n\x05ROUTE\x10\x00\x12\t\n\x05TOPIC\x10\x01::\n\x04kind\x12\x1e.google.protobuf.MethodOptions\x18\xd1\x86\x03 \x01(\x0e\x32\n.mesh.Kind:8\n\x0e\x63onsumer_group\x12\x1e.google.protobuf.MethodOptions\x18\xd2\x86\x03 \x01(\t:Q\n\x10transport_option\x12\x1e.google.protobuf.MethodOptions\x18\xd3\x86\x03 \x03(\x0b\x32\x15.mesh.TransportOption:2\n\x08template\x12\x1e.google.protobuf.MethodOptions\x18\xd6\x86\x03 \x01(\t:1\n\ttransport\x12\x1c.google.protobuf.FileOptions\x18\xd4\x86\x03 \x01(\t:3\n\x0broot_prefix\x12\x1c.google.protobuf.FileOptions\x18\xd5\x86\x03 \x01(\t:K\n\x13template_definition\x12\x1c.google.protobuf.FileOptions\x18\xd7\x86\x03 \x03(\x0b\x32\x0e.mesh.TemplateB=Z;github.com/Paymentbox-com/proto-service-mesh-go/meshoptionsb\x06proto3"
 
 pool = ::Google::Protobuf::DescriptorPool.generated_pool
 pool.add_serialized_file(descriptor_data)
 
 module Mesh
+  TransportOption = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("mesh.TransportOption").msgclass
+  Template = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("mesh.Template").msgclass
   Kind = ::Google::Protobuf::DescriptorPool.generated_pool.lookup("mesh.Kind").enummodule
 end

@@ -34,6 +34,10 @@ spec/support/testproto/service_maps.rb         one ServiceMap per transport
 CI regenerates the output and fails when it differs from what is committed, so
 the reference always matches the pinned generator. The specs run against it.
 
+The reference definitions set no transport options. A method that sets some
+carries them in its target's `metadata`, next to `transport`, and its endpoint
+or subscriber carries none.
+
 `shop/shop_protomesh.rb`:
 
 ```ruby
@@ -116,7 +120,7 @@ rpc name, target:, input:, kind:, output: nil, consumer_group: nil
 | `input:` | The input message class protoc generated. |
 | `output:` | The output message class protoc generated. It is required for `:route` and not used for `:topic`. |
 | `kind:` | `:route` or `:topic`, matching `target.kind`. |
-| `consumer_group:` | The method's `consumer_group` option, on an `RPCService` subclass only. `#endpoints` and `#subscribers` put it in the metadata of the endpoint or subscriber they build. |
+| `consumer_group:` | The method's `consumer_group` option, on an `RPCService` subclass only. `#endpoints` and `#subscribers` set it as the `consumer_group` of the endpoint or subscriber they build. |
 
 A `kind:` that does not match the target's kind raises
 `ServiceMesh::KindMismatch` when the file loads. `.rpcs` returns every declared

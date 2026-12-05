@@ -37,16 +37,16 @@ RSpec.describe ProtoServiceMesh::RPCClient do
       expect(request.mesh_metadata).to eq({"Request-Id" => "r1"})
     end
 
-    it "passes Mesh-Option- keys as transport options with the prefix removed and leaves the request unchanged" do
+    it "passes Transport-Option- keys as transport options with the prefix removed and leaves the request unchanged" do
       client = transport_client { reply({}, Shop::Order.new.to_proto) }
-      request = order({"Request-Id" => "r1", "Mesh-Option-request_timeout" => "2"})
+      request = order({"Request-Id" => "r1", "Transport-Option-request_timeout" => "2000"})
 
       Shop::OrderClient.place(request)
 
       message, options = client.requests.first
       expect(message.metadata).to eq({"Request-Id" => "r1", "Mesh-Content-Type" => "application/x-protobuf"})
-      expect(options).to eq({"request_timeout" => "2"})
-      expect(request.mesh_metadata).to eq({"Request-Id" => "r1", "Mesh-Option-request_timeout" => "2"})
+      expect(options).to eq({"request_timeout" => "2000"})
+      expect(request.mesh_metadata).to eq({"Request-Id" => "r1", "Transport-Option-request_timeout" => "2000"})
     end
 
     it "replaces the wire keys set on the request" do
@@ -59,8 +59,8 @@ RSpec.describe ProtoServiceMesh::RPCClient do
       expect(message.metadata).to eq({"Mesh-Content-Type" => "application/x-protobuf"})
     end
 
-    it "drops Mesh-Option- keys from the reply's metadata on the response" do
-      transport_client { reply({"Request-Id" => "r1", "Mesh-Option-request_timeout" => "2"}, Shop::Order.new.to_proto) }
+    it "drops Transport-Option- keys from the reply's metadata on the response" do
+      transport_client { reply({"Request-Id" => "r1", "Transport-Option-request_timeout" => "2000"}, Shop::Order.new.to_proto) }
 
       result = Shop::OrderClient.place(Shop::Order.new)
 
@@ -77,10 +77,10 @@ RSpec.describe ProtoServiceMesh::RPCClient do
       expect(options).to eq({})
     end
 
-    it "raises the MeshError a reply with Mesh-Status carries, with the reply's metadata without Mesh-Option- keys" do
+    it "raises the MeshError a reply with Mesh-Status carries, with the reply's metadata without Transport-Option- keys" do
       info = Google::Rpc::ErrorInfo.new(reason: "ORDER_CANCELLED", domain: "shop")
       status = Google::Rpc::Status.new(code: 5, message: "no such order", details: [Google::Protobuf::Any.pack(info)])
-      transport_client { reply({"Mesh-Content-Type" => "application/x-protobuf", "Mesh-Status" => "5", "Retry-After" => "30", "Mesh-Option-x" => "1"}, status.to_proto) }
+      transport_client { reply({"Mesh-Content-Type" => "application/x-protobuf", "Mesh-Status" => "5", "Retry-After" => "30", "Transport-Option-x" => "1"}, status.to_proto) }
 
       expect { Shop::OrderClient.place(Shop::Order.new) }.to raise_error(ProtoServiceMesh::NotFoundError) do |error|
         expect(error.code).to eq(:NOT_FOUND)
@@ -141,10 +141,10 @@ RSpec.describe ProtoServiceMesh::RPCClient do
   end
 
   describe "a topic method" do
-    it "publishes the encoded request with its metadata and the Mesh-Option- keys as options and returns nil" do
+    it "publishes the encoded request with its metadata and the Transport-Option- keys as options and returns nil" do
       client = transport_client { nil }
 
-      result = Shop::OrderClient.placed(order({"Event-Id" => "e1", "Mesh-Option-flush" => "1"}, id: "o-1"))
+      result = Shop::OrderClient.placed(order({"Event-Id" => "e1", "Transport-Option-flush" => "1"}, id: "o-1"))
 
       expect(result).to be_nil
       message, options = client.publishes.first

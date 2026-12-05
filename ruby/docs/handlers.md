@@ -65,6 +65,20 @@ on a superclass below the generated class. An rpc method the subclass does not
 define is not served, so a process can implement only some of a service's rpc
 methods.
 
+## Endpoints and Subscribers
+
+`#endpoints` and `#subscribers` on a service instance return one
+`ServiceMesh::Endpoint` or `ServiceMesh::Subscriber` per rpc method it
+implements. Each one's `consumer_group` is the method's `consumer_group`
+option, or `nil` when the method has none, so the runtime's deployment group
+applies.
+
+Its `metadata` is empty. `register` writes into it when an application sets a
+transport option for the target, as described under
+[Setting a Transport Option](setup.md#setting-a-transport-option). The
+transport reads that metadata when it serves the endpoint or subscriber,
+before the target's metadata.
+
 ## Endpoint Handlers
 
 A `ROUTE` handler receives the decoded request and returns the response, which
@@ -130,7 +144,8 @@ failure carries only the library's keys.
 The library sets `Mesh-Content-Type` and `Mesh-Status` itself, along with the
 deprecated `Content-Type` and `Grpc-Status`, and drops the application's
 values for all four. A successful reply carries no status. Keys that start
-with `Mesh-Option-` are removed from the reply's metadata.
+with `Transport-Option-` are removed from the reply's metadata before it is
+sent.
 
 ```ruby
 def place(request)

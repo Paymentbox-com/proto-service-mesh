@@ -4,7 +4,7 @@ module ProtoServiceMesh
   # Base of every generated client class. Each declared rpc becomes a class
   # method, +name(request)+, that resolves the transport's Client through the
   # process router on every call. The request's mesh_metadata is read and left
-  # unchanged: its keys that start with OPTION_PREFIX are the transport
+  # unchanged: its keys that start with TRANSPORT_OPTION_PREFIX are the transport
   # options, with the prefix removed, and the other keys are the message
   # metadata.
   class RPCClient
@@ -28,7 +28,7 @@ module ProtoServiceMesh
 
     # Sends +request+ to a route and returns the decoded response, whose
     # mesh_metadata is the reply's metadata without keys that start with
-    # OPTION_PREFIX. Raises MeshError for a reply carrying Mesh-Status, or
+    # TRANSPORT_OPTION_PREFIX. Raises MeshError for a reply carrying Mesh-Status, or
     # Grpc-Status when the reply has no Mesh-Status, or INTERNAL when either
     # payload does not decode; either error's mesh_metadata is the same reply
     # metadata. A reply that carries Grpc-Status or Content-Type without its

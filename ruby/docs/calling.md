@@ -15,7 +15,7 @@ raises.
 request = Shop::Order.new(item: "book")
 request.mesh_metadata = {
   "Tenant" => "acme",
-  ProtoServiceMesh::OPTION_PREFIX + "request_timeout" => "2"
+  ProtoServiceMesh::TRANSPORT_OPTION_PREFIX + "request_timeout" => "2000"
 }
 
 begin
@@ -43,14 +43,22 @@ A request that is not an instance of the rpc method's input class raises
 
 ## Metadata and Transport Options
 
-The keys of the request's `mesh_metadata` that start with `Mesh-Option-`
-(`ProtoServiceMesh::OPTION_PREFIX`) are transport options. A client method
-removes them from the message metadata and passes each one to the transport's
-`request` or `publish` options with the prefix removed. The match is exact and
-case-sensitive.
+The keys of the request's `mesh_metadata` that start with `Transport-Option-`
+(`ProtoServiceMesh::TRANSPORT_OPTION_PREFIX`) are transport options. A client
+method removes them from the message metadata, so they are not sent with the
+message, and passes each one to the transport's `request` or `publish` options
+with the prefix removed. The match is exact and case-sensitive.
 
-For example, `"Mesh-Option-request_timeout" => "2"` reaches the transport as
-the option `"request_timeout" => "2"`.
+For example, `"Transport-Option-request_timeout" => "2000"` reaches the
+transport as the option `"request_timeout" => "2000"`.
+
+A generated target carries its method's transport options in its metadata, as
+defaults. The transport reads a caller's options before the target's, so a
+caller's `request_timeout` replaces the one on the target for that call.
+
+What the transport does with an option is up to the transport. It may send a
+value based on an option along with the message, such as the time left before
+a timeout, and each transport documents which of its options it sends and how.
 
 Every other key is sent as message metadata. The request's `mesh_metadata` is
 not modified. A request with no metadata sends a message whose only metadata is
@@ -62,7 +70,7 @@ The response a `ROUTE` method returns has its `mesh_metadata` set to the
 reply's metadata, on a successful reply. A `MeshError` raised from a reply has
 its `mesh_metadata` set the same way. An error raised before a reply arrives,
 such as a transport error, carries none. Reply metadata never carries keys that
-start with `Mesh-Option-`. The serving side drops them from the metadata a
+start with `Transport-Option-`. The serving side drops them from the metadata a
 handler sets, and the calling side drops them from the reply it receives.
 
 ## Reply Decoding

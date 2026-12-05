@@ -47,7 +47,7 @@ tag:
 release: tag build publish
 
 # The proto-service-mesh-api tag whose mesh/options.proto lib/mesh/options_pb.rb is compiled from
-spec_tag := "v0.11.0"
+spec_tag := "v0.13.0"
 
 # Regenerate lib/mesh/options_pb.rb from the specification at {{spec_tag}}
 # and regenerate the specs' message classes
@@ -65,7 +65,7 @@ proto-spec:
     {{protoc}} --proto_path="$spec" --ruby_out=lib "$spec/mesh/options.proto"
 
 # The proto-service-mesh-gen version the reference output in spec/support/testproto is generated with
-gen_version := "v0.11.0"
+gen_version := "v0.13.0"
 
 # Regenerate spec/support/testproto from spec/support/definitions with proto-service-mesh-gen at {{gen_version}}
 [group('build')]

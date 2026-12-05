@@ -5,7 +5,7 @@ module ProtoServiceMesh
   # rpcs; the application subclasses that and defines a method per rpc it
   # serves, taking the decoded request, whose mesh_metadata is the inbound
   # message metadata. A route method returns the response; the response's
-  # mesh_metadata, without keys that start with OPTION_PREFIX, is the reply's
+  # mesh_metadata, without keys that start with TRANSPORT_OPTION_PREFIX, is the reply's
   # metadata. The same holds for a raised MeshError. A request that carries
   # Content-Type without Mesh-Content-Type comes from an older version, and its
   # reply also carries Content-Type and, for a MeshError, Grpc-Status.
@@ -13,26 +13,22 @@ module ProtoServiceMesh
     extend RpcDSL
 
     # A ServiceMesh::Endpoint for each route rpc this instance implements,
-    # with the rpc's consumer_group in its metadata when it has one.
+    # with the rpc's consumer_group as its consumer_group and empty metadata.
     def endpoints
       implemented.select(&:route?).map do |rpc|
-        ServiceMesh::Endpoint.new(target: rpc.target, handler: endpoint_handler(rpc), metadata: consumer_group_metadata(rpc))
+        ServiceMesh::Endpoint.new(target: rpc.target, handler: endpoint_handler(rpc), consumer_group: rpc.consumer_group)
       end
     end
 
     # A ServiceMesh::Subscriber for each topic rpc this instance implements,
-    # with the rpc's consumer_group in its metadata when it has one.
+    # with the rpc's consumer_group as its consumer_group and empty metadata.
     def subscribers
       implemented.reject(&:route?).map do |rpc|
-        ServiceMesh::Subscriber.new(target: rpc.target, handler: subscriber_handler(rpc), metadata: consumer_group_metadata(rpc))
+        ServiceMesh::Subscriber.new(target: rpc.target, handler: subscriber_handler(rpc), consumer_group: rpc.consumer_group)
       end
     end
 
     private
-
-    def consumer_group_metadata(rpc)
-      rpc.consumer_group.nil? ? {} : {ServiceMesh::CONSUMER_GROUP_KEY => rpc.consumer_group}
-    end
 
     # Rpcs whose method is defined in the declaring class or below it.
     def implemented

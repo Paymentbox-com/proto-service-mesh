@@ -9,7 +9,7 @@ RSpec.describe "mesh/options_pb" do
     expect($LOADED_FEATURES).to include(path)
   end
 
-  it "registers the four extensions by full name" do
+  it "registers the seven extensions by full name" do
     pool = Google::Protobuf::DescriptorPool.generated_pool
 
     kind = pool.lookup("mesh.kind").to_proto
@@ -20,5 +20,11 @@ RSpec.describe "mesh/options_pb" do
     expect([transport.number, transport.extendee]).to eq([50004, ".google.protobuf.FileOptions"])
     root_prefix = pool.lookup("mesh.root_prefix").to_proto
     expect([root_prefix.number, root_prefix.extendee]).to eq([50005, ".google.protobuf.FileOptions"])
+    transport_option = pool.lookup("mesh.transport_option").to_proto
+    expect([transport_option.number, transport_option.extendee]).to eq([50003, ".google.protobuf.MethodOptions"])
+    template = pool.lookup("mesh.template").to_proto
+    expect([template.number, template.extendee]).to eq([50006, ".google.protobuf.MethodOptions"])
+    template_definition = pool.lookup("mesh.template_definition").to_proto
+    expect([template_definition.number, template_definition.extendee]).to eq([50007, ".google.protobuf.FileOptions"])
   end
 end

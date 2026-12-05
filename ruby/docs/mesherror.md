@@ -65,7 +65,8 @@ raises reaches the caller as described under
 | `ProtoServiceMesh::UnknownTransport` | `transport_router.client`, `RPCRuntime.new`, or a client method looks up a transport name that was not added to the router. The message names the transport. |
 | `ProtoServiceMesh::CloseFailed` | `transport_router.close` could not close one or more clients. `failures` maps each transport name to the exception its client raised, and the message lists each one. |
 | `ArgumentError` | `RPCRuntime.new` is given a `runtime:` that does not respond to `call`. |
-| `ArgumentError` | `register` is given a `consumer_groups:` target that is not one of the service's rpc methods. The message names the target's segments. It happens at boot, and nothing of that service is registered. |
+| `ArgumentError` | `register` is given a `consumer_groups:` or `transport_options:` target that is not one of the service's rpc methods. The message names the option and the target's segments. It happens at boot, and nothing of that service is registered. |
+| `ArgumentError` | `register` is given a `transport_options:` key `transport` or `consumer_group`. The message names the key. It happens at boot, and nothing of that service is registered. |
 | `ArgumentError` | `MeshError.new` is given no code, or a code that is not a `Google::Rpc::Code` name or number. |
 | `TypeError` | A client method is given a request that is not an instance of the rpc method's input class. |
 | `TypeError` | `mesh_metadata=` is given a value that is not a Hash, or a `MeshError` detail is not a protobuf message. |

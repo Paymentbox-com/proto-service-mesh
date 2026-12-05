@@ -75,8 +75,8 @@ in a group handles a given message, and every group receives it. It is resolved
 in this order:
 
 1. The value `consumer_groups:` gives when the service is registered.
-2. The `consumer_group` option on the method in the definitions, which the
-   generated code carries.
+2. The `consumer_group` option on the method in the definitions, or on its
+   template, which the generated code sets as the `consumer_group` field.
 3. The deployment group of the runtime that serves it.
 
 A value of `""` removes the generated value, so the runtime's deployment group
@@ -87,6 +87,29 @@ instance handles every message.
 not one of the service's rpc methods. Registering happens at boot, so the
 mistake stops the process before it serves anything, and nothing of that service
 is registered.
+
+### Setting a Transport Option
+
+`register` also takes `transport_options:`, which sets transport options on the
+service's endpoints and subscribers, by target:
+
+```ruby
+ProtoServiceMesh.register(Orders.new(db_model, logger),
+  transport_options: {Shop::OrderTargets::PLACED => {"ack_wait" => "300000"}})
+```
+
+The options are written into the metadata of the endpoint or subscriber for
+the target. The transport reads that metadata before the target's, so a value
+replaces the target's for this process only.
+
+Keys and values are converted to strings, and a value is used as written, so
+`""` sets the key to `""`. An override replaces the target's value and cannot
+remove a key.
+
+`register` raises `ArgumentError` when `transport_options:` names a target that
+is not one of the service's rpc methods, or sets the key `transport`, which the
+router reads from the target, or the key `consumer_group`, which
+`consumer_groups:` sets. Nothing of that service is registered.
 
 ## Constructing and Starting an RPCRuntime
 

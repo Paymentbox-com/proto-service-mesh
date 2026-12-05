@@ -35,8 +35,8 @@ module ProtoServiceMesh
     end
 
     # Shortcut for registry.register.
-    def register(service, consumer_groups: {})
-      registry.register(service, consumer_groups: consumer_groups)
+    def register(service, consumer_groups: {}, transport_options: {})
+      registry.register(service, consumer_groups: consumer_groups, transport_options: transport_options)
     end
   end
 end

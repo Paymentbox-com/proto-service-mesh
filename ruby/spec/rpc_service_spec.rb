@@ -36,7 +36,7 @@ RSpec.describe ProtoServiceMesh::RPCService do
       expect(service.subscribers.map(&:target)).to eq([Shop::OrderTargets::PLACED])
     end
 
-    it "puts the rpc's consumer group in the metadata, and none when it has none" do
+    it "sets the rpc's consumer group as the field, and nil when it has none, with empty metadata" do
       service = Class.new(Shop::OrderService) do
         def place(request) = request
 
@@ -44,7 +44,9 @@ RSpec.describe ProtoServiceMesh::RPCService do
         end
       end.new
 
-      expect(service.subscribers.first.metadata).to eq({"consumer_group" => "audit"})
+      expect(service.subscribers.first.consumer_group).to eq("audit")
+      expect(service.endpoints.first.consumer_group).to be_nil
+      expect(service.subscribers.first.metadata).to eq({})
       expect(service.endpoints.first.metadata).to eq({})
     end
   end
@@ -110,10 +112,10 @@ RSpec.describe ProtoServiceMesh::RPCService do
       expect(reply.metadata).to eq({"Mesh-Content-Type" => "application/x-protobuf"})
     end
 
-    it "drops Mesh-Option- keys set on a response" do
+    it "drops Transport-Option- keys set on a response" do
       service = Class.new(Shop::OrderService) do
         def place(request)
-          request.mesh_metadata = {"Request-Id" => "r1", "Mesh-Option-request_timeout" => "2"}
+          request.mesh_metadata = {"Request-Id" => "r1", "Transport-Option-request_timeout" => "2000"}
           request
         end
       end.new
@@ -162,10 +164,10 @@ RSpec.describe ProtoServiceMesh::RPCService do
       expect(reply.metadata).to eq({"Mesh-Content-Type" => "application/x-protobuf", "Mesh-Status" => "5"})
     end
 
-    it "drops Mesh-Option- keys set on a MeshError" do
+    it "drops Transport-Option- keys set on a MeshError" do
       service = Class.new(Shop::OrderService) do
         def place(_request)
-          raise ProtoServiceMesh::NotFoundError.new("no such order", mesh_metadata: {"Retry-After" => "30", "Mesh-Option-request_timeout" => "2"})
+          raise ProtoServiceMesh::NotFoundError.new("no such order", mesh_metadata: {"Retry-After" => "30", "Transport-Option-request_timeout" => "2000"})
         end
       end.new
 
