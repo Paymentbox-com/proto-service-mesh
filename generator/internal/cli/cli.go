@@ -35,7 +35,7 @@ Commands:
       failure, print the error and exit 1. Plain protoc takes it as
         -I "$(proto-service-mesh-gen proto-path)"
       A release build, one installed or run at a version such as
-      github.com/Paymentbox-com/proto-service-mesh/generator/cmd/proto-service-mesh-gen@v0.13.0,
+      github.com/Paymentbox-com/proto-service-mesh/generator/cmd/proto-service-mesh-gen@v0.13.1,
       takes the directory of that module version from the Go module cache
       with go mod download -json, downloading it when needed. A development
       build, whose version is (devel) or ends in +dirty, such as go run
