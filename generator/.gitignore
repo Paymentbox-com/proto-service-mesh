@@ -1,0 +1,12 @@
+# Editors
+.idea/
+
+# Build output
+/build/
+/bin/
+/dist/
+*.test
+*.out
+
+# Agent scratch
+.claude/
