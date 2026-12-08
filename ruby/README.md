@@ -1,11 +1,11 @@
-# proto-service-mesh-ruby
+# proto-service-mesh/ruby
 
-proto-service-mesh-ruby is the Ruby implementation of the
-[Proto Service Mesh API](https://github.com/Paymentbox-com/proto-service-mesh-api).
+`proto-service-mesh/ruby` is the Ruby implementation of the
+[Proto Service Mesh API](../spec/).
 It carries protobuf messages over any transport that implements the
-[Service Mesh API Specification](https://github.com/Paymentbox-com/service-mesh-api)
+[Service Mesh API Specification](https://github.com/Paymentbox-com/service-mesh/tree/main/spec)
 through the Ruby contract in the `service_mesh` gem, from
-[service-mesh-ruby](https://github.com/Paymentbox-com/service-mesh-ruby).
+[service-mesh/ruby](https://github.com/Paymentbox-com/service-mesh/tree/main/ruby).
 
 This library implements the Proto Service Mesh API v0.13.0.
 
@@ -41,7 +41,7 @@ No transport is a dependency. The application adds the transport gem it uses.
 ## Usage
 
 An application uses this library through the generated code that depends on it. The
-[Proto Service Mesh API](https://github.com/Paymentbox-com/proto-service-mesh-api) describes how Ruby code is
+[Proto Service Mesh API](../spec/) describes how Ruby code is
 generated from `.proto` files.
 
 ### Reference Examples
@@ -61,3 +61,24 @@ per-transport maps are in `ServiceMaps`. The generated code is in `spec/support/
 - [Generated Code](docs/generated-code.md): the generated reference output for Ruby, and what generated code relies on in this library
 - [Public API](docs/public-api.md): every public constant and method in `ProtoServiceMesh`
 - [Development](docs/development.md): the specification protos, the recipes, and the tests
+
+## Development
+
+```
+mise install
+just install
+just check      # lint, test, build
+just test       # tests only
+just proto      # recompile lib/mesh/options_pb.rb and regenerate spec/support/testproto from ../generator
+```
+
+`just proto` needs `protoc` on `PATH`.
+
+A release is a tag and a gem. `just bump patch`, `just bump minor`, or
+`just bump major` raises the version in `lib/proto_service_mesh/version.rb` and commits
+that file. After the commit is pushed and passes CI, `just release` tags the
+commit `ruby/vX.Y.Z`, builds the gem, and pushes it to rubygems.org.
+[Publishing](docs/publishing.md) covers the one-time setup and retrying a failed
+push.
+
+[Development](docs/development.md) describes every recipe and the tests.

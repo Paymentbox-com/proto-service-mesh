@@ -1,8 +1,8 @@
 // Package integration compiles and loads the generator's output for
-// examples/shop against the published libraries, and resolves the
-// specification directory of a published version. The tests need network
-// access, protoc, protoc-gen-go, go, and bundle, so they run only with
-// PROTO_SERVICE_MESH_GEN_INTEGRATION set.
+// examples/shop against the libraries in this repository's go and ruby
+// directories, and resolves the specification directory of a published
+// version. The tests need network access, protoc, protoc-gen-go, go, and
+// bundle, so they run only with PROTO_SERVICE_MESH_GEN_INTEGRATION set.
 package integration
 
 import (
@@ -13,8 +13,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Paymentbox-com/proto-service-mesh-api/internal/cli"
-	"github.com/Paymentbox-com/proto-service-mesh-api/internal/specdir"
+	"github.com/Paymentbox-com/proto-service-mesh/generator/internal/cli"
+	"github.com/Paymentbox-com/proto-service-mesh/generator/internal/specdir"
 )
 
 var repoRoot = filepath.Join("..", "..")
@@ -52,6 +52,28 @@ func sh(t *testing.T, dir string, name string, args ...string) string {
 	return string(b)
 }
 
+// libDir returns the absolute path of dir in this repository, the go or ruby
+// library that generated code uses.
+func libDir(t *testing.T, dir string) string {
+	t.Helper()
+	p, err := filepath.Abs(filepath.Join(repoRoot, "..", dir))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+// gemfile is a Gemfile that takes proto_service_mesh from this repository.
+func gemfile(t *testing.T) string {
+	return `source "https://rubygems.org"
+
+gem "proto_service_mesh", path: "` + libDir(t, "ruby") + `"
+gem "service_mesh", "0.9.1"
+gem "google-protobuf"
+gem "googleapis-common-protos-types"
+`
+}
+
 func write(t *testing.T, path, content string) {
 	t.Helper()
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
@@ -69,10 +91,12 @@ func TestGoOutputVets(t *testing.T) {
 go 1.26.6
 
 require (
-	github.com/Paymentbox-com/proto-service-mesh-go v0.19.1
-	github.com/Paymentbox-com/service-mesh-go v0.5.0
+	github.com/Paymentbox-com/proto-service-mesh/go v0.0.0
+	github.com/Paymentbox-com/service-mesh/go v0.5.1
 	google.golang.org/protobuf v1.36.12
 )
+
+replace github.com/Paymentbox-com/proto-service-mesh/go => `+libDir(t, "go")+`
 `)
 	sh(t, shop, "go", "mod", "tidy")
 	sh(t, shop, "go", "vet", "./...")
@@ -84,31 +108,27 @@ go 1.26.6
 
 require (
 	example.com/definitions/shop v0.0.0
-	github.com/Paymentbox-com/service-mesh-go v0.5.0
+	github.com/Paymentbox-com/service-mesh/go v0.5.1
 )
 
 replace example.com/definitions/shop => ../shop
+
+replace github.com/Paymentbox-com/proto-service-mesh/go => `+libDir(t, "go")+`
 `)
 	sh(t, maps, "go", "mod", "tidy")
 	sh(t, maps, "go", "vet", "./...")
 }
 
-// TestRubyOutputLoads requires the generated files against the published
-// gems and reads the map and a client method back. mesh/options_pb comes
-// from the proto_service_mesh gem.
+// TestRubyOutputLoads requires the generated files against the ruby library
+// in this repository and reads the map and a client method back.
+// mesh/options_pb comes from that library.
 func TestRubyOutputLoads(t *testing.T) {
 	out := generate(t)
 	ruby := filepath.Join(out, "ruby")
 	if _, err := os.Stat(filepath.Join(ruby, "mesh", "options_pb.rb")); !os.IsNotExist(err) {
 		t.Fatalf("mesh/options_pb.rb is in the output: %v", err)
 	}
-	write(t, filepath.Join(ruby, "Gemfile"), `source "https://rubygems.org"
-
-gem "proto_service_mesh", git: "https://github.com/Paymentbox-com/proto-service-mesh-ruby", tag: "v0.20.0"
-gem "service_mesh", git: "https://github.com/Paymentbox-com/service-mesh-ruby", tag: "v0.9.0"
-gem "google-protobuf"
-gem "googleapis-common-protos-types"
-`)
+	write(t, filepath.Join(ruby, "Gemfile"), gemfile(t))
 	sh(t, ruby, "bundle", "install", "--quiet")
 	script := `require "service_maps"
 raise "targets: #{ServiceMaps::NATS.targets.size}" unless ServiceMaps::NATS.targets.size == 3
@@ -117,7 +137,7 @@ raise "no placed" unless Shop::OrderClient.respond_to?(:placed)
 raise "no mesh_metadata" unless Shop::Order.new.respond_to?(:mesh_metadata)
 raise "rpcs: #{Shop::OrderService.rpcs.keys}" unless Shop::OrderService.rpcs.keys.sort == [:place, :placed, :shipped]
 options = $LOADED_FEATURES.grep(%r{/mesh/options_pb\.rb\z})
-raise "mesh/options_pb from #{options}" unless options.size == 1 && options[0].end_with?("/lib/mesh/options_pb.rb") && options[0].include?("proto-service-mesh-ruby")
+raise "mesh/options_pb from #{options}" unless options == ["` + libDir(t, "ruby") + `/lib/mesh/options_pb.rb"]
 puts "loaded"
 `
 	got := sh(t, ruby, "bundle", "exec", "ruby", "-I"+ruby, "-e", script)
@@ -136,10 +156,12 @@ func TestGoRootPackageVets(t *testing.T) {
 go 1.26.6
 
 require (
-	github.com/Paymentbox-com/proto-service-mesh-go v0.19.1
-	github.com/Paymentbox-com/service-mesh-go v0.5.0
+	github.com/Paymentbox-com/proto-service-mesh/go v0.0.0
+	github.com/Paymentbox-com/service-mesh/go v0.5.1
 	google.golang.org/protobuf v1.36.12
 )
+
+replace github.com/Paymentbox-com/proto-service-mesh/go => `+libDir(t, "go")+`
 `)
 	write(t, filepath.Join(goOut, "use_test.go"), `package definitions
 
@@ -159,18 +181,12 @@ func TestAliases(t *testing.T) {
 	sh(t, goOut, "go", "test", "./...")
 }
 
-// TestRubyRootModuleLoads requires the root file against the published gems
-// and reads the aliases back.
+// TestRubyRootModuleLoads requires the root file against the ruby library in
+// this repository and reads the aliases back.
 func TestRubyRootModuleLoads(t *testing.T) {
 	out := generateWithRoots(t)
 	ruby := filepath.Join(out, "ruby")
-	write(t, filepath.Join(ruby, "Gemfile"), `source "https://rubygems.org"
-
-gem "proto_service_mesh", git: "https://github.com/Paymentbox-com/proto-service-mesh-ruby", tag: "v0.20.0"
-gem "service_mesh", git: "https://github.com/Paymentbox-com/service-mesh-ruby", tag: "v0.9.0"
-gem "google-protobuf"
-gem "googleapis-common-protos-types"
-`)
+	write(t, filepath.Join(ruby, "Gemfile"), gemfile(t))
 	sh(t, ruby, "bundle", "install", "--quiet")
 	script := `require "definitions_protomesh"
 raise "no place" unless Definitions::OrderClient.respond_to?(:place)
@@ -185,15 +201,22 @@ puts "loaded"
 	}
 }
 
+// TestForVersion_ReleaseTakesTheModuleCache resolves the newest release of
+// the generator module, and skips when the module has no release yet.
 func TestForVersion_ReleaseTakesTheModuleCache(t *testing.T) {
 	if os.Getenv("PROTO_SERVICE_MESH_GEN_INTEGRATION") == "" {
 		t.Skip("set PROTO_SERVICE_MESH_GEN_INTEGRATION=1 to run")
 	}
-	dir, err := specdir.ForVersion("v0.11.0")
+	versions := strings.Fields(sh(t, t.TempDir(), "go", "list", "-m", "-versions", specdir.Module))
+	if len(versions) < 2 {
+		t.Skipf("%s has no release yet", specdir.Module)
+	}
+	version := versions[len(versions)-1]
+	dir, err := specdir.ForVersion(version)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasSuffix(filepath.ToSlash(dir), "/github.com/!paymentbox-com/proto-service-mesh-api@v0.11.0") {
+	if !strings.HasSuffix(filepath.ToSlash(dir), "/github.com/!paymentbox-com/proto-service-mesh/generator@"+version) {
 		t.Fatalf("dir %s", dir)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "mesh", "options.proto")); err != nil {
@@ -206,7 +229,7 @@ func TestForVersion_UnknownReleaseIsAnError(t *testing.T) {
 		t.Skip("set PROTO_SERVICE_MESH_GEN_INTEGRATION=1 to run")
 	}
 	_, err := specdir.ForVersion("v0.0.99")
-	if err == nil || !strings.HasPrefix(err.Error(), "go mod download github.com/Paymentbox-com/proto-service-mesh-api@v0.0.99: ") {
+	if err == nil || !strings.HasPrefix(err.Error(), "go mod download github.com/Paymentbox-com/proto-service-mesh/generator@v0.0.99: ") {
 		t.Fatalf("err %v", err)
 	}
 }

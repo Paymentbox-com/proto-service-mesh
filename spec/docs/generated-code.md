@@ -11,7 +11,7 @@ Each `rpc` method becomes one Service Mesh API `Target`, and how the attributes 
 | `kind`     | `route` for `ROUTE`, `topic` for `TOPIC`                              |
 | `metadata` | `transport` from the directory's option, and each of the method's transport options, with its template's folded in as described under [Templates](options.md#templates). A `Target` is an address, so it carries no `deployment_group` or `consumer_group`. |
 
-For the `OrderService` shown under [Options](options.md), in `examples/shop/` with `transport = "nats"`, the two `Targets` would be:
+For the `OrderService` shown under [Options](options.md), in [`examples/shop/`](../../generator/examples/shop/) with `transport = "nats"`, the two `Targets` would be:
 
 | field      | `Place`                                        | `Placed`                                                              |
 |------------|------------------------------------------------|-----------------------------------------------------------------------|

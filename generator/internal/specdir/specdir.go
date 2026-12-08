@@ -15,7 +15,7 @@ import (
 )
 
 // Module is the path of the module that holds the specification's protos.
-const Module = "github.com/Paymentbox-com/proto-service-mesh-api"
+const Module = "github.com/Paymentbox-com/proto-service-mesh/generator"
 
 // optionsProto is the file the directory must hold.
 const optionsProto = "mesh/options.proto"

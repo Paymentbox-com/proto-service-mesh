@@ -7,9 +7,9 @@ definitions project, and it is not edited by hand.
 
 The specification is the reference for everything about generating it:
 
-- [Generator](https://github.com/Paymentbox-com/proto-service-mesh-api/blob/main/docs/generator.md) covers installing and running
+- [Generator](../../generator/README.md) covers installing and running
   `proto-service-mesh-gen`, its flags, and the files it writes.
-- [Generated Code](https://github.com/Paymentbox-com/proto-service-mesh-api/blob/main/docs/generated-code.md) covers what is generated for each
+- [Generated Code](../../spec/docs/generated-code.md) covers what is generated for each
   service and how the types and `ServiceMaps` are named.
 
 This page shows the Go output for this library's reference definitions, and
@@ -20,9 +20,9 @@ lists the parts of this package that generated code relies on.
 The reference definitions are in `internal/testproto/definitions/`, laid out as
 a definitions project. `shop/order.proto` declares `shop.OrderService`, and
 `shop/deployment.proto` sets the directory's transport to `mem`, the in-memory
-transport the tests use. `just proto-test` runs `proto-service-mesh-gen` at the
-version `gen_version` names in the `justfile`, the same way a consumer runs it,
-and writes the output to `internal/testproto/`:
+transport the tests use. `just proto-test` runs `proto-service-mesh-gen` from
+`../generator` in the same commit, with the same flags a consumer uses, and
+writes the output to `internal/testproto/`:
 
 ```
 internal/testproto/shop/order.pb.go             message code
@@ -32,7 +32,8 @@ internal/testproto/servicemaps/servicemaps.go   one ServiceMap per transport
 ```
 
 CI regenerates the output and fails when it differs from what is committed, so
-the reference always matches the pinned generator. The tests run against it.
+the reference always matches the generator in the same commit. The tests run
+against it.
 
 The reference definitions set no transport options. A method that sets some
 carries them in its target's `Metadata`, next to `transport`, and its endpoint
@@ -48,8 +49,8 @@ package shop
 
 import (
 	"context"
-	"github.com/Paymentbox-com/proto-service-mesh-go/protomesh"
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/proto-service-mesh/go/protomesh"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // OrderTargets holds one Target per rpc method of OrderService.
@@ -122,8 +123,8 @@ func (orderClient) Placed(ctx context.Context, req *Order, md map[string]string)
 package servicemaps
 
 import (
-	"github.com/Paymentbox-com/proto-service-mesh-go/internal/testproto/shop"
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/proto-service-mesh/go/internal/testproto/shop"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // Mem holds every Target served over transport "mem".

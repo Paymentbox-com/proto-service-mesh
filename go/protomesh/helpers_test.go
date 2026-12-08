@@ -6,11 +6,11 @@ import (
 	"log/slog"
 	"testing"
 
-	"github.com/Paymentbox-com/proto-service-mesh-go/internal/memtransport"
-	"github.com/Paymentbox-com/proto-service-mesh-go/internal/testproto/servicemaps"
-	"github.com/Paymentbox-com/proto-service-mesh-go/internal/testproto/shop"
-	"github.com/Paymentbox-com/proto-service-mesh-go/protomesh"
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/proto-service-mesh/go/internal/memtransport"
+	"github.com/Paymentbox-com/proto-service-mesh/go/internal/testproto/servicemaps"
+	"github.com/Paymentbox-com/proto-service-mesh/go/internal/testproto/shop"
+	"github.com/Paymentbox-com/proto-service-mesh/go/protomesh"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 	"google.golang.org/protobuf/proto"
 )
 

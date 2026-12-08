@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // ErrNoReceiver is returned by Request when no running runtime serves the

@@ -155,7 +155,7 @@ service InvoiceService { rpc Get(Invoice) returns (Invoice); }
 		t.Fatalf("path %q", p)
 	}
 	src := string(b)
-	mustContain(t, src, "\t\"example.com/definitions/billing\"\n\t\"example.com/definitions/shop\"\n\t\"github.com/Paymentbox-com/service-mesh-go/mesh\"\n")
+	mustContain(t, src, "\t\"example.com/definitions/billing\"\n\t\"example.com/definitions/shop\"\n\t\"github.com/Paymentbox-com/service-mesh/go/mesh\"\n")
 	mustContain(t, src, "// HttpJson holds every Target served over transport \"http-json\".\nvar HttpJson = mesh.ServiceMap{Targets: []mesh.Target{\n\tbilling.InvoiceTargets.Get,\n}}\n")
 	mustContain(t, src, "var Nats = mesh.ServiceMap{Targets: []mesh.Target{\n\tshop.OrderTargets.Place,\n\tshop.OrderTargets.Placed,\n}}\n")
 }

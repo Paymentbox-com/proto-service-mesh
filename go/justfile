@@ -1,4 +1,4 @@
-# Task runner for proto-service-mesh-go. Run `just` with no arguments to see the menu.
+# Task runner for proto-service-mesh/go. Run `just` with no arguments to see the menu.
 #
 # Every Go recipe runs through `mise exec` so it uses the toolchain pinned in
 # mise.toml without relying on the shell's mise activation. If you ever run just
@@ -20,36 +20,28 @@ build:
 test:
     {{go}} test -race ./...
 
-# The proto-service-mesh-api tag whose mesh/options.proto meshoptions is compiled from
-spec_tag := "v0.13.0"
-
-# Regenerate meshoptions/options.pb.go from the specification at {{spec_tag}}
-# and regenerate the reference output in internal/testproto. protoc is found on PATH;
-# protoc-gen-go comes from the pinned Go toolchain.
+# Regenerate meshoptions/options.pb.go from ../generator/mesh/options.proto and
+# regenerate the reference output in internal/testproto with the generator in
+# ../generator. protoc is found on PATH; protoc-gen-go comes from the pinned Go
+# toolchain.
 [group('build')]
 proto: proto-spec proto-test
 
-# Compile mesh/options.proto from a shallow clone of proto-service-mesh-api at {{spec_tag}} into meshoptions/options.pb.go
+# Compile ../generator/mesh/options.proto into meshoptions/options.pb.go
 [group('build')]
 proto-spec:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    spec="$(mktemp -d)"
-    trap 'rm -rf "$spec"' EXIT
-    git -c advice.detachedHead=false clone --quiet --depth 1 --branch {{spec_tag}} https://github.com/Paymentbox-com/proto-service-mesh-api "$spec"
-    mise exec -- protoc --proto_path="$spec" --go_out=. --go_opt=module=github.com/Paymentbox-com/proto-service-mesh-go "$spec/mesh/options.proto"
+    mise exec -- protoc --proto_path=../generator --go_out=. --go_opt=module=github.com/Paymentbox-com/proto-service-mesh/go ../generator/mesh/options.proto
 
-# The proto-service-mesh-gen version the reference output in internal/testproto is generated with
-gen_version := "v0.13.0"
-
-# Regenerate internal/testproto from internal/testproto/definitions with proto-service-mesh-gen at {{gen_version}}
+# Regenerate internal/testproto from internal/testproto/definitions with the generator in ../generator
 [group('build')]
 proto-test:
     #!/usr/bin/env bash
     set -euo pipefail
     { grep -rl --include='*.go' 'DO NOT EDIT' internal/testproto || true; } | xargs rm -f
-    mise exec -- go run github.com/Paymentbox-com/proto-service-mesh-api/cmd/proto-service-mesh-gen@{{gen_version}} \
-        --definitions internal/testproto/definitions --go_out=internal/testproto
+    lib="{{justfile_directory()}}"
+    cd ../generator
+    mise exec -- go run ./cmd/proto-service-mesh-gen \
+        --definitions "$lib/internal/testproto/definitions" --go_out="$lib/internal/testproto"
 
 # Run go vet
 [group('checks')]
@@ -90,20 +82,20 @@ lint:
 [group('checks')]
 check: fmt-check vet test vuln lint
 
-# The version in VERSION, which names the release tag
+# The version in VERSION, which names the release tag go/<version>
 version := `cat VERSION`
 
 # Refuses a working tree with changes and a VERSION that is not vX.Y.Z. The
 # proxy fetch makes the new version resolve for others right away.
 #
-# Tag the current commit with the version in VERSION, push the tag, and have the Go proxy fetch it
+# Tag the current commit go/<version> with the version in VERSION, push the tag, and have the Go proxy fetch it
 [group('release')]
 release:
     echo "{{version}}" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || (echo "VERSION must look like v1.2.3" && exit 1)
     test -z "$(git status --porcelain)" || (echo "commit or stash your changes first" && exit 1)
-    git tag -a {{version}} -m "{{version}}"
-    git push origin {{version}}
-    GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod {{go}} list -m github.com/Paymentbox-com/proto-service-mesh-go@{{version}}
+    git tag -a go/{{version}} -m "go/{{version}}"
+    git push origin go/{{version}}
+    GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod {{go}} list -m github.com/Paymentbox-com/proto-service-mesh/go@{{version}}
 
 # Bump the version in VERSION by one patch, minor, or major step and commit that file: just bump patch
 [group('release')]
@@ -121,5 +113,5 @@ bump part:
     esac
     next="${major}.${minor}.${patch}"
     echo "v$next" > VERSION
-    git commit -q -m "Release v$next" -- VERSION
+    git commit -q -m "Release go v$next" -- VERSION
     echo "v$current -> v$next, committed"

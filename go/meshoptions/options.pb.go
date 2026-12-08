@@ -324,7 +324,7 @@ const file_mesh_options_proto_rawDesc = "" +
 	"\ttransport\x12\x1c.google.protobuf.FileOptions\x18Ԇ\x03 \x01(\tR\ttransport:?\n" +
 	"\vroot_prefix\x12\x1c.google.protobuf.FileOptions\x18Ն\x03 \x01(\tR\n" +
 	"rootPrefix:_\n" +
-	"\x13template_definition\x12\x1c.google.protobuf.FileOptions\x18׆\x03 \x03(\v2\x0e.mesh.TemplateR\x12templateDefinitionB=Z;github.com/Paymentbox-com/proto-service-mesh-go/meshoptionsb\x06proto3"
+	"\x13template_definition\x12\x1c.google.protobuf.FileOptions\x18׆\x03 \x03(\v2\x0e.mesh.TemplateR\x12templateDefinitionB=Z;github.com/Paymentbox-com/proto-service-mesh/go/meshoptionsb\x06proto3"
 
 var (
 	file_mesh_options_proto_rawDescOnce sync.Once

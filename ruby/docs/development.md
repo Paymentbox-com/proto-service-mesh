@@ -11,9 +11,9 @@ and tests used during development.
 pool, which then resolves the extensions `mesh.kind`, `mesh.consumer_group`,
 `mesh.transport_option`, `mesh.template`, `mesh.transport`, `mesh.root_prefix`,
 and `mesh.template_definition`, and defines `Mesh::Kind`, `Mesh::TransportOption`,
-and `Mesh::Template`. It is compiled from the
-[proto-service-mesh-api](https://github.com/Paymentbox-com/proto-service-mesh-api)
-tag named by `spec_tag` in the `justfile`.
+and `Mesh::Template`. It is compiled from
+[`mesh/options.proto`](../../generator/mesh/options.proto) in this repository's
+`generator/` directory, in the same commit.
 
 The compiled forms of `google/rpc/*.proto` are the published ones in
 `googleapis-common-protos-types`.
@@ -41,28 +41,20 @@ the message types.
 
 ### Updating the Compiled Specification Protos
 
-`lib/mesh/options_pb.rb` is the compiled form of `mesh/options.proto` in the
-specification repository,
-[proto-service-mesh-api](https://github.com/Paymentbox-com/proto-service-mesh-api),
-at the tag `spec_tag` names in the `justfile`. It is never edited here. `just
-proto-spec` makes a shallow clone of that tag in a temporary directory,
-compiles `mesh/options.proto` from it with `protoc`, and removes the clone. CI
-runs `just proto` and fails when the result differs from what is committed, so
-the compiled form always matches the stated tag.
+`lib/mesh/options_pb.rb` is the compiled form of
+[`mesh/options.proto`](../../generator/mesh/options.proto) in the same commit.
+It is never edited here. `just proto-spec` compiles it with `protoc`. CI runs
+`just proto` and fails when the result differs from what is committed, so the
+compiled form always matches `mesh/options.proto`.
 
-Until version 1.0, a new specification tag may change or remove options as well as
-add them, so the diff is reviewed before a tag is adopted. To adopt one:
-
-1. Set `spec_tag` in the `justfile` to the new tag.
-2. Run `just proto`.
-3. Review the diff under `lib/mesh/`.
-4. Run `just check`.
-5. Run `just bump patch`, `just bump minor`, or `just bump major`, which commits
-   the new version, and release as described in [publishing.md](../publishing.md).
+Until version 1.0, a change to `mesh/options.proto` may change or remove
+options as well as add them. The change runs `just proto` and commits the new
+`lib/mesh/options_pb.rb` in the same pull request, so the diff is reviewed
+with it.
 
 The extension numbers in `mesh/options.proto` are part of every definitions
 project's compiled descriptors, so a definitions project regenerates its code
-when it adopts a specification tag that changes them.
+when it adopts a version of this library whose options change them.
 
 ## Tools and Tests
 
@@ -81,17 +73,17 @@ recipes.
 | `just test` | Runs the test suite. |
 | `just build` | Builds the gem into `pkg/proto_service_mesh-<version>.gem`. |
 | `just proto` | Runs `just proto-spec` and `just proto-test`. |
-| `just proto-spec` | Compiles `mesh/options.proto` from proto-service-mesh-api at `spec_tag` into `lib/mesh/options_pb.rb`. |
-| `just proto-test` | Regenerates `spec/support/testproto/` from `spec/support/definitions/` with `proto-service-mesh-gen` at `gen_version`. |
+| `just proto-spec` | Compiles `../generator/mesh/options.proto` into `lib/mesh/options_pb.rb`. |
+| `just proto-test` | Regenerates `spec/support/testproto/` from `spec/support/definitions/` with the generator in `../generator`. |
 | `just lint` | Reports lint findings with RuboCop. |
 | `just fmt` | Fixes lint findings in place with RuboCop. |
 | `just check` | Runs `lint`, `test`, and `build`, in the order CI runs them. |
-| `just tag` | Tags the current commit with the gem's version and pushes the tag. |
+| `just tag` | Tags the current commit `ruby/vX.Y.Z` with the gem's version and pushes the tag. |
 | `just publish` | Pushes the built gem to rubygems.org. |
 | `just release` | Runs `tag`, `build`, and `publish`. |
 | `just bump patch`, `just bump minor`, `just bump major` | Raises the version in `lib/proto_service_mesh/version.rb` by one step and commits that file alone. A minor bump resets the patch number, and a major bump resets both. |
 
-Publishing is described in [publishing.md](../publishing.md).
+Publishing is described in [publishing.md](publishing.md).
 
 The tests run against `spec/support/memory_transport.rb`, an in-process
 transport. Its client records what it was given, and its runtime subscribes on
@@ -102,11 +94,11 @@ in this repository needs a broker.
 `spec/support/testproto/` holds the reference output shown under
 [Generated Code](generated-code.md), generated from the definitions in
 `spec/support/definitions/`. `just proto-test` deletes the generated files and
-runs `proto-service-mesh-gen` at `gen_version` to write them again. CI runs
-`just proto` and fails when the result differs from what is committed.
-Adopting a new generator version means setting `gen_version`, running
-`just proto`, and reviewing the diff. Go is pinned in `mise.toml` because the
-generator is a Go program.
+runs `proto-service-mesh-gen` from `../generator` to write them again. CI runs
+`just proto` and fails when the result differs from what is committed, so a
+change to the generator's output lands with the regenerated files in the same
+pull request. Go is pinned in `mise.toml` because the generator is a Go
+program.
 
 `spec/mesh_options_spec.rb` checks that the seven extensions are in the
 descriptor pool by their full names.

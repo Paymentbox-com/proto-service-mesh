@@ -3,7 +3,7 @@ package protomesh_test
 import (
 	"testing"
 
-	"github.com/Paymentbox-com/proto-service-mesh-go/protomesh"
+	"github.com/Paymentbox-com/proto-service-mesh/go/protomesh"
 	"google.golang.org/genproto/googleapis/rpc/code"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 )

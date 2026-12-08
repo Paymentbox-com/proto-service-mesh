@@ -17,7 +17,7 @@ not of this library.
 
 ```go
 import (
-    "github.com/Paymentbox-com/proto-service-mesh-go/protomesh"
+    "github.com/Paymentbox-com/proto-service-mesh/go/protomesh"
 
     "example.com/definitions/servicemaps"
 )

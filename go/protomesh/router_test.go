@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Paymentbox-com/proto-service-mesh-go/internal/memtransport"
-	"github.com/Paymentbox-com/proto-service-mesh-go/protomesh"
+	"github.com/Paymentbox-com/proto-service-mesh/go/internal/memtransport"
+	"github.com/Paymentbox-com/proto-service-mesh/go/protomesh"
 )
 
 func TestRouterClientUnknownTransport(t *testing.T) {

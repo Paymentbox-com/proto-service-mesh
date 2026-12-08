@@ -1,10 +1,10 @@
 # Generator
 
 
-The generator is the Go program `proto-service-mesh-gen` in this repository:
+The generator is the Go program `proto-service-mesh-gen`, in the module `github.com/Paymentbox-com/proto-service-mesh/generator`:
 
 ```sh
-go install github.com/Paymentbox-com/proto-service-mesh-api/cmd/proto-service-mesh-gen@v0.13.0
+go install github.com/Paymentbox-com/proto-service-mesh/generator/cmd/proto-service-mesh-gen@v0.13.0
 proto-service-mesh-gen --definitions definitions --go_out=lib/go --ruby_out=lib/ruby
 ```
 
@@ -20,16 +20,16 @@ the language library and the Service Mesh API contract, and never on a transport
 | `--go_out=<dir>`, `--ruby_out=<dir>` | a language's output directory, as `protoc` takes it; each one given requests that language |
 | `-I <dir>` | an extra import directory, repeatable; also spelled `--proto_path` |
 | `--mesh-only` | write only the mesh code and skip the message code |
-| `--go-root-package <path[;name]>`, `--ruby-root-module <Module>` | add a root file, described under [Root Package](generated-code.md#root-package) |
+| `--go-root-package <path[;name]>`, `--ruby-root-module <Module>` | add a root file, described under [Root Package](../spec/docs/generated-code.md#root-package) |
 | `--go-root-out=<dir>` | the directory of the Go root file, when it is not the `--go_out` directory |
 | `--verbose` | print each `protoc` command and each file written |
 
 ## Import Path
 
 Every `protoc` run imports from `definitions` first, then the specification directory, then each `-I` directory in
-order, and compiles only the files under `definitions`. The specification directory is this repository's module at the
+order, and compiles only the files under `definitions`. The specification directory is the generator's module at the
 generator's own version, taken from the Go module cache, and holds `mesh/options.proto`. `proto-service-mesh-gen
-proto-path` prints it. A development build run from a checkout of this repository uses the checkout. A project whose
+proto-path` prints it. A development build run from a checkout uses the checkout's `generator/` directory. A project whose
 files import `google/rpc/*.proto` adds `-I` for a checkout of `github.com/googleapis/googleapis`.
 
 ## Compiling Message Code with Plain protoc
@@ -45,7 +45,7 @@ proto-service-mesh-gen --definitions definitions --go_out=lib/go --ruby_out=lib/
 ```
 
 The commands list only the files under `definitions`, because the compiled form of `mesh/options.proto` comes from
-the language's implementation of this specification, as described under [Options](options.md).
+the language's implementation of this specification, as described under [Options](../spec/docs/options.md).
 
 ## Generator Errors
 
@@ -89,11 +89,11 @@ Ruby needs no plugin; Ruby support is built into `protoc` itself.
 ### Installing and Running
 
 ```sh
-go install github.com/Paymentbox-com/proto-service-mesh-api/cmd/proto-service-mesh-gen@v0.13.0
+go install github.com/Paymentbox-com/proto-service-mesh/generator/cmd/proto-service-mesh-gen@v0.13.0
 proto-service-mesh-gen --definitions definitions --go_out=lib/go --ruby_out=lib/ruby
 ```
 
-`go run github.com/Paymentbox-com/proto-service-mesh-api/cmd/proto-service-mesh-gen@v0.13.0` runs it without installing.
+`go run github.com/Paymentbox-com/proto-service-mesh/generator/cmd/proto-service-mesh-gen@v0.13.0` runs it without installing.
 The flags are described at the [top of this page](#generator).
 
 Each output directory mirrors the definitions tree. For `definitions/shop/order.proto` the generator writes:
@@ -119,3 +119,20 @@ proto-service-mesh-gen --definitions definitions --go_out=lib/go --ruby_out=lib/
 ```
 
 Generated code should be committed, so the applications that use it need neither `protoc` nor the generator at runtime.
+
+## Development
+
+```
+mise install
+just check          # format check, vet, unit tests, integration tests, vulnerability scan, lint
+just test           # unit tests only
+just gen-example    # regenerate internal/gen/testdata/expected from examples/shop
+```
+
+The unit tests need `protoc` and `protoc-gen-go` on `PATH`. The integration tests also need network access and `bundle`.
+They build the generated code against this repository's [Go](../go/) and [Ruby](../ruby/) libraries.
+
+A release is a tag. `just bump patch`, `just bump minor`, or `just bump major` raises the version in `VERSION` and
+commits that file. After the commit is pushed and passes CI, `just release` tags the commit as a release candidate,
+`generator/vX.Y.Z-rc.N`, and checks that the candidate's `proto-service-mesh-gen proto-path` finds `mesh/options.proto`.
+It then tags the commit `generator/vX.Y.Z` and has the Go module proxy fetch it.

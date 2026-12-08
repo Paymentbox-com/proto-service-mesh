@@ -1,4 +1,4 @@
-# Task runner for proto-service-mesh-api. Run `just` with no arguments to see the menu.
+# Task runner for proto-service-mesh/generator. Run `just` with no arguments to see the menu.
 #
 # Every Go recipe runs through `mise exec` so it uses the toolchain pinned in
 # mise.toml without relying on the shell's mise activation. If you ever run just
@@ -20,7 +20,7 @@ build:
 test:
     {{go}} test -race ./...
 
-# Compile and load the generated examples/shop code against the published libraries (needs network, go, bundle)
+# Compile and load the generated examples/shop code against this repository's go and ruby libraries (needs network, go, bundle)
 [group('build')]
 test-integration:
     PROTO_SERVICE_MESH_GEN_INTEGRATION=1 mise exec -- go test -race -count=1 ./internal/integration/...
@@ -30,10 +30,10 @@ test-integration:
 install:
     {{go}} install ./cmd/proto-service-mesh-gen
 
-# Regenerate the golden files under internal/gen/testdata/golden from examples/shop
+# Regenerate the expected output under internal/gen/testdata/expected from examples/shop
 [group('build')]
 gen-example:
-    UPDATE_GOLDEN=1 mise exec -- go test -count=1 ./internal/gen -run TestGolden
+    UPDATE_EXPECTED=1 mise exec -- go test -count=1 ./internal/gen -run TestExpected
 
 # Run go vet
 [group('checks')]
@@ -74,20 +74,41 @@ lint:
 [group('checks')]
 check: fmt-check vet test test-integration vuln lint
 
-# The version in VERSION, which names the release tag
+# The version in VERSION, which names the release tag generator/<version>
 version := `cat VERSION`
 
-# Refuses a working tree with changes and a VERSION that is not vX.Y.Z. The
-# proxy fetch makes the new version resolve for others right away.
+# The generator's module path
+module := "github.com/Paymentbox-com/proto-service-mesh/generator"
+
+# Refuses a working tree with changes and a VERSION that is not vX.Y.Z.
 #
-# Tag the current commit with the version in VERSION, push the tag, and have the Go proxy fetch it
+# A release candidate goes out first, as generator/<version>-rc.N, with N one
+# more than the candidates already tagged for this version. The proxy fetches
+# it, and the candidate's proto-service-mesh-gen proto-path must name a
+# directory holding mesh/options.proto, which is the directory a user's
+# installed generator puts on the protoc import path. Only then is the commit
+# tagged generator/<version>. When the check fails, the recipe stops before
+# that tag, and the next run tags the next candidate.
+#
+# Tag and check a release candidate, then tag the current commit with the version in VERSION and have the Go proxy fetch it
 [group('release')]
 release:
+    #!/usr/bin/env bash
+    set -euo pipefail
     echo "{{version}}" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || (echo "VERSION must look like v1.2.3" && exit 1)
     test -z "$(git status --porcelain)" || (echo "commit or stash your changes first" && exit 1)
-    git tag -a {{version}} -m "{{version}}"
-    git push origin {{version}}
-    GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod {{go}} list -m github.com/Paymentbox-com/proto-service-mesh-api@{{version}}
+    git fetch -q --tags origin
+    candidates="$(git tag -l 'generator/{{version}}-rc.*' | wc -l | tr -d ' ')"
+    rc="{{version}}-rc.$((candidates + 1))"
+    git tag -a "generator/$rc" -m "generator/$rc"
+    git push origin "generator/$rc"
+    GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod {{go}} list -m "{{module}}@$rc"
+    dir="$(GOPROXY=https://proxy.golang.org {{go}} run "{{module}}/cmd/proto-service-mesh-gen@$rc" proto-path)"
+    test -f "$dir/mesh/options.proto" || (echo "$rc: proto-path gave $dir, which has no mesh/options.proto" && exit 1)
+    echo "$rc: proto-path gave $dir"
+    git tag -a "generator/{{version}}" -m "generator/{{version}}"
+    git push origin "generator/{{version}}"
+    GOPROXY=https://proxy.golang.org GOFLAGS=-mod=mod {{go}} list -m "{{module}}@{{version}}"
 
 # Bump the version in VERSION by one patch, minor, or major step and commit that file: just bump patch
 [group('release')]
@@ -105,5 +126,5 @@ bump part:
     esac
     next="${major}.${minor}.${patch}"
     echo "v$next" > VERSION
-    git commit -q -m "Release v$next" -- VERSION
+    git commit -q -m "Release generator v$next" -- VERSION
     echo "v$current -> v$next, committed"

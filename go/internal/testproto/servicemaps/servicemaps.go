@@ -3,8 +3,8 @@
 package servicemaps
 
 import (
-	"github.com/Paymentbox-com/proto-service-mesh-go/internal/testproto/shop"
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/proto-service-mesh/go/internal/testproto/shop"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // Mem holds every Target served over transport "mem".

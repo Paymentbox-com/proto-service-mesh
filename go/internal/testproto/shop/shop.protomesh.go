@@ -5,8 +5,8 @@ package shop
 
 import (
 	"context"
-	"github.com/Paymentbox-com/proto-service-mesh-go/protomesh"
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/proto-service-mesh/go/protomesh"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // OrderTargets holds one Target per rpc method of OrderService.

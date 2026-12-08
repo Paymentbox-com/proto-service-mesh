@@ -7,11 +7,11 @@ import (
 	"testing"
 )
 
-// TestGolden_ExamplesShop generates examples/shop twice, without and with the
-// root package options, and compares every file to testdata/golden. The
-// directory and ServiceMaps files are the same in both runs. UPDATE_GOLDEN=1
-// rewrites the golden files instead.
-func TestGolden_ExamplesShop(t *testing.T) {
+// TestExpected_ExamplesShop generates examples/shop twice, without and with the
+// root package options, and compares every file to testdata/expected. The
+// directory and ServiceMaps files are the same in both runs. UPDATE_EXPECTED=1
+// rewrites the expected output instead.
+func TestExpected_ExamplesShop(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "set.pb")
 	cmd := exec.Command("protoc",
 		"--proto_path="+filepath.Join(repoRoot, "examples"), "--proto_path="+repoRoot,
@@ -40,23 +40,23 @@ func TestGolden_ExamplesShop(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	golden := filepath.Join("testdata", "golden")
-	if os.Getenv("UPDATE_GOLDEN") != "" {
-		if err := os.RemoveAll(golden); err != nil {
+	expected := filepath.Join("testdata", "expected")
+	if os.Getenv("UPDATE_EXPECTED") != "" {
+		if err := os.RemoveAll(expected); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := Write(map[Lang]string{Go: filepath.Join(golden, "go"), Ruby: filepath.Join(golden, "ruby")}, nil, rooted); err != nil {
+		if _, err := Write(map[Lang]string{Go: filepath.Join(expected, "go"), Ruby: filepath.Join(expected, "ruby")}, nil, rooted); err != nil {
 			t.Fatal(err)
 		}
 	}
 	shared := []string{"go/shop/shop.protomesh.go", "go/servicemaps/servicemaps.go", "ruby/shop/shop_protomesh.rb", "ruby/service_maps.rb"}
-	compareGolden(t, golden, plain, shared)
-	compareGolden(t, golden, rooted, append(shared, "go/definitions.protomesh.go", "ruby/definitions_protomesh.rb"))
+	compareExpected(t, expected, plain, shared)
+	compareExpected(t, expected, rooted, append(shared, "go/definitions.protomesh.go", "ruby/definitions_protomesh.rb"))
 }
 
-// compareGolden checks that outs are exactly the files in want and that each
-// matches its golden file.
-func compareGolden(t *testing.T, golden string, outs []Output, want []string) {
+// compareExpected checks that outs are exactly the files in want and that each
+// matches its expected output.
+func compareExpected(t *testing.T, expected string, outs []Output, want []string) {
 	t.Helper()
 	missing := map[string]bool{}
 	for _, rel := range want {
@@ -69,12 +69,12 @@ func compareGolden(t *testing.T, golden string, outs []Output, want []string) {
 			continue
 		}
 		delete(missing, rel)
-		b, err := os.ReadFile(filepath.Join(golden, filepath.FromSlash(rel)))
+		b, err := os.ReadFile(filepath.Join(expected, filepath.FromSlash(rel)))
 		if err != nil {
 			t.Fatal(err)
 		}
 		if string(b) != string(o.Content) {
-			t.Errorf("%s differs from golden:\n%s", rel, o.Content)
+			t.Errorf("%s differs from the expected output:\n%s", rel, o.Content)
 		}
 	}
 	for rel := range missing {

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Paymentbox-com/proto-service-mesh-go/internal/testproto/shop"
-	"github.com/Paymentbox-com/proto-service-mesh-go/protomesh"
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/proto-service-mesh/go/internal/testproto/shop"
+	"github.com/Paymentbox-com/proto-service-mesh/go/protomesh"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 	"google.golang.org/genproto/googleapis/rpc/code"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/genproto/googleapis/rpc/status"

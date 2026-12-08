@@ -18,11 +18,11 @@
 // proto-path prints the specification directory, the directory holding
 // mesh/options.proto at this generator's version, and exits 0, or prints the
 // error and exits 1. A release build, installed or run at a version such as
-// @v0.11.0, takes the directory of that version of
-// github.com/Paymentbox-com/proto-service-mesh-api from the Go module cache
+// @v0.13.0, takes the directory of that version of
+// github.com/Paymentbox-com/proto-service-mesh/generator from the Go module cache
 // with go mod download -json. A development build, whose version is (devel)
 // or ends in +dirty, takes the root of the working directory's module from
-// go list -m when that module is github.com/Paymentbox-com/proto-service-mesh-api,
+// go list -m when that module is github.com/Paymentbox-com/proto-service-mesh/generator,
 // and fails otherwise. go is found on PATH.
 //
 // --definitions <dir> names the definitions directory and is required.

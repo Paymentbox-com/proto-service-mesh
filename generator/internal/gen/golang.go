@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	protomeshImport = "github.com/Paymentbox-com/proto-service-mesh-go/protomesh"
-	meshImport      = "github.com/Paymentbox-com/service-mesh-go/mesh"
+	protomeshImport = "github.com/Paymentbox-com/proto-service-mesh/go/protomesh"
+	meshImport      = "github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // goImports assigns a local name to every imported package, numbering the

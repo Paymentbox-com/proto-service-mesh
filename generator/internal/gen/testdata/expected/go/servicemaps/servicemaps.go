@@ -4,7 +4,7 @@ package servicemaps
 
 import (
 	"example.com/definitions/shop"
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // Nats holds every Target served over transport "nats".

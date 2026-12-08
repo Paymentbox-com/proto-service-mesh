@@ -5,7 +5,7 @@ import (
 	"errors"
 	"maps"
 
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // RPCRuntime serves one deployment group over one transport. It wraps the

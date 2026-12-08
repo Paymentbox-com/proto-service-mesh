@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"maps"
 
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // RPCService is what generated service types implement: the Endpoints and

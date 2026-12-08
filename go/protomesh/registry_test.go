@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Paymentbox-com/proto-service-mesh-go/internal/testproto/shop"
-	"github.com/Paymentbox-com/proto-service-mesh-go/protomesh"
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/proto-service-mesh/go/internal/testproto/shop"
+	"github.com/Paymentbox-com/proto-service-mesh/go/protomesh"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // served is an RPCService built from raw endpoints and subscribers.

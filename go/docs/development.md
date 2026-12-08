@@ -11,9 +11,9 @@ specification's `mesh/options.proto`, whose `go_package` names it. It registers
 the extensions `mesh.kind`, `mesh.consumer_group`, `mesh.transport_option`,
 `mesh.template`, `mesh.transport`, `mesh.root_prefix`, and
 `mesh.template_definition`, and defines the messages `TransportOption` and
-`Template`. It is compiled from the
-[proto-service-mesh-api](https://github.com/Paymentbox-com/proto-service-mesh-api)
-tag named by `spec_tag` in the `justfile`.
+`Template`. It is compiled from
+[`mesh/options.proto`](../../generator/mesh/options.proto) in this repository's
+`generator/` directory, in the same commit.
 
 The compiled forms of `google/rpc/*.proto` are the published ones in
 `google.golang.org/genproto/googleapis/rpc`.
@@ -40,28 +40,19 @@ the message types.
 
 ### Updating the Compiled Specification Protos
 
-`meshoptions/options.pb.go` is the compiled form of `mesh/options.proto` in the
-specification repository,
-[proto-service-mesh-api](https://github.com/Paymentbox-com/proto-service-mesh-api),
-at the tag `spec_tag` names in the `justfile`. It is never edited here. `just
-proto-spec` makes a shallow clone of that tag in a temporary directory,
-compiles `mesh/options.proto` from it with `protoc` and `protoc-gen-go`, and
-removes the clone. CI runs `just proto` and fails when the result differs from
-what is committed, so the compiled form always matches the stated tag.
+`meshoptions/options.pb.go` is the compiled form of
+[`mesh/options.proto`](../../generator/mesh/options.proto) in the same commit.
+It is never edited here. `just proto-spec` compiles it with `protoc` and
+`protoc-gen-go`. CI runs `just proto` and fails when the result differs from
+what is committed, so the compiled form always matches `mesh/options.proto`.
 
-Until version 1.0, a new specification tag may change or remove options as well as
-add them, so the diff is reviewed before a tag is adopted. To adopt one:
-
-1. Set `spec_tag` in the `justfile` to the new tag.
-2. Run `just proto`.
-3. Review the diff under `meshoptions/`.
-4. Run `just check`.
-5. Run `just bump patch`, `just bump minor`, or `just bump major`, which commits
-   the new `VERSION`, then push `main`, wait for CI to pass, and run `just release`.
+Until version 1.0, a change to `mesh/options.proto` may change or remove
+options as well as add them. The change runs `just proto` and commits the new
+`meshoptions/` in the same pull request, so the diff is reviewed with it.
 
 The extension numbers in `mesh/options.proto` are part of every definitions
 project's compiled descriptors, so a definitions project regenerates its code
-when it adopts a specification tag that changes them.
+when it adopts a version of this library whose options change them.
 
 ## Tools and Tests
 
@@ -78,15 +69,15 @@ recipes.
 | `just build` | Compiles everything. |
 | `just test` | Runs the test suite with the race detector. |
 | `just proto` | Runs `just proto-spec` and `just proto-test`. |
-| `just proto-spec` | Compiles `mesh/options.proto` from proto-service-mesh-api at `spec_tag` into `meshoptions/options.pb.go`. |
-| `just proto-test` | Regenerates `internal/testproto/` from `internal/testproto/definitions/` with `proto-service-mesh-gen` at `gen_version`. |
+| `just proto-spec` | Compiles `../generator/mesh/options.proto` into `meshoptions/options.pb.go`. |
+| `just proto-test` | Regenerates `internal/testproto/` from `internal/testproto/definitions/` with the generator in `../generator`. |
 | `just vet` | Runs `go vet`. |
 | `just fmt` | Formats the code in place with `gofmt`. |
 | `just tidy` | Reconciles `go.mod` and `go.sum`. |
 | `just vuln` | Reports reachable vulnerabilities with `govulncheck`. |
 | `just lint` | Reports lint findings with `golangci-lint`. |
 | `just check` | Runs the format check, `vet`, `test`, `vuln`, and `lint`, in the order CI runs them. |
-| `just release` | Tags the current commit with the version in `VERSION`, pushes the tag, and asks the Go module proxy to fetch it. It refuses a working tree with changes. |
+| `just release` | Tags the current commit `go/vX.Y.Z` with the version in `VERSION`, pushes the tag, and asks the Go module proxy to fetch it. It refuses a working tree with changes. |
 | `just bump patch`, `just bump minor`, `just bump major` | Raises the version in `VERSION` by one step and commits that file alone. A minor bump resets the patch number, and a major bump resets both. |
 
 A Go version is released by its tag alone. Nothing is built or uploaded, and
@@ -100,10 +91,10 @@ and what it sent, so nothing in this repository needs a broker.
 `internal/testproto/` holds the reference output shown under
 [Generated Code](generated-code.md), generated from the definitions in
 `internal/testproto/definitions/`. `just proto-test` deletes the generated
-files and runs `proto-service-mesh-gen` at `gen_version` to write them again.
-CI runs `just proto` and fails when the result differs from what is committed.
-Adopting a new generator version means setting `gen_version`, running
-`just proto`, and reviewing the diff.
+files and runs `proto-service-mesh-gen` from `../generator` to write them
+again. CI runs `just proto` and fails when the result differs from what is
+committed, so a change to the generator's output lands with the regenerated
+files in the same pull request.
 
 `meshoptions/meshoptions_test.go` checks that the seven extensions are
 registered by their full names.

@@ -1,11 +1,11 @@
-# proto-service-mesh-go
+# proto-service-mesh/go
 
-proto-service-mesh-go is the Go implementation of the
-[Proto Service Mesh API](https://github.com/Paymentbox-com/proto-service-mesh-api).
+`proto-service-mesh/go` is the Go implementation of the
+[Proto Service Mesh API](../spec/).
 It carries protobuf messages over any transport that implements the
-[Service Mesh API Specification](https://github.com/Paymentbox-com/service-mesh-api)
+[Service Mesh API Specification](https://github.com/Paymentbox-com/service-mesh/tree/main/spec)
 through the Go contract in
-[service-mesh-go](https://github.com/Paymentbox-com/service-mesh-go).
+[service-mesh/go](https://github.com/Paymentbox-com/service-mesh/tree/main/go).
 
 This library implements the Proto Service Mesh API v0.13.0.
 
@@ -28,20 +28,20 @@ repository and lives in a definitions project.
 
 ## Install
 
-The module is `github.com/Paymentbox-com/proto-service-mesh-go`, and its one
+The module is `github.com/Paymentbox-com/proto-service-mesh/go`, and its one
 package, `protomesh`, is imported as
-`github.com/Paymentbox-com/proto-service-mesh-go/protomesh`.
+`github.com/Paymentbox-com/proto-service-mesh/go/protomesh`.
 
 ```sh
-go get github.com/Paymentbox-com/proto-service-mesh-go
+go get github.com/Paymentbox-com/proto-service-mesh/go
 ```
 
 ```go
-import "github.com/Paymentbox-com/proto-service-mesh-go/protomesh"
+import "github.com/Paymentbox-com/proto-service-mesh/go/protomesh"
 ```
 
 Requires Go 1.26 or newer. The module depends on
-`github.com/Paymentbox-com/service-mesh-go/mesh`, `google.golang.org/protobuf`,
+`github.com/Paymentbox-com/service-mesh/go/mesh`, `google.golang.org/protobuf`,
 and `google.golang.org/genproto/googleapis/rpc`.
 
 No transport is a dependency. The application adds the transport module it uses.
@@ -49,7 +49,7 @@ No transport is a dependency. The application adds the transport module it uses.
 ## Usage
 
 An application uses this library through the generated code that depends on it. The
-[Proto Service Mesh API](https://github.com/Paymentbox-com/proto-service-mesh-api) describes how Go code is
+[Proto Service Mesh API](../spec/) describes how Go code is
 generated from `.proto` files.
 
 ### Reference Examples
@@ -69,3 +69,21 @@ per-transport maps are in `servicemaps`. The generated code is in `internal/test
 - [Generated Code](docs/generated-code.md): the generated reference output for Go, and what generated code relies on in this package
 - [Public API](docs/public-api.md): every exported name in `protomesh`
 - [Development](docs/development.md): the specification protos, the recipes, and the tests
+
+## Development
+
+```
+mise install
+just check      # format check, vet, test, vulnerability scan, lint
+just test       # tests only
+just proto      # recompile meshoptions and regenerate internal/testproto from ../generator
+```
+
+`just proto` needs `protoc` on `PATH`.
+
+A release is a tag. `just bump patch`, `just bump minor`, or `just bump major`
+raises the version in `VERSION` and commits that file. After the commit is
+pushed and passes CI, `just release` tags the commit `go/vX.Y.Z`, pushes the tag,
+and has the Go module proxy fetch it.
+
+[Development](docs/development.md) describes every recipe and the tests.

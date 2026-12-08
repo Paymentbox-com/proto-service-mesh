@@ -10,7 +10,7 @@
 package shop
 
 import (
-	_ "github.com/Paymentbox-com/proto-service-mesh-go/meshoptions"
+	_ "github.com/Paymentbox-com/proto-service-mesh/go/meshoptions"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -90,7 +90,7 @@ const file_shop_order_proto_rawDesc = "" +
 	"\x05_item2o\n" +
 	"\fOrderService\x12!\n" +
 	"\x05Place\x12\v.shop.Order\x1a\v.shop.Order\x12<\n" +
-	"\x06Placed\x12\v.shop.Order\x1a\x16.google.protobuf.Empty\"\r\x88\xb5\x18\x01\x92\xb5\x18\x05auditBIZGgithub.com/Paymentbox-com/proto-service-mesh-go/internal/testproto/shopb\x06proto3"
+	"\x06Placed\x12\v.shop.Order\x1a\x16.google.protobuf.Empty\"\r\x88\xb5\x18\x01\x92\xb5\x18\x05auditBIZGgithub.com/Paymentbox-com/proto-service-mesh/go/internal/testproto/shopb\x06proto3"
 
 var (
 	file_shop_order_proto_rawDescOnce sync.Once

@@ -1,4 +1,4 @@
-name: CI
+name: ruby
 
 on:
   pull_request:
@@ -13,13 +13,18 @@ env:
   PROTOC_VERSION: "36.1"
 
 jobs:
-  check:
+  ruby:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ruby
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install toolchain from mise.toml
         uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
+        with:
+          working_directory: ruby
 
       - name: Install protoc
         run: |
@@ -30,7 +35,7 @@ jobs:
           rm protoc.zip
           protoc --version
 
-      - name: Compiled protos match the specification tag
+      - name: Compiled protos match the generator
         run: |
           just proto
           git diff --exit-code

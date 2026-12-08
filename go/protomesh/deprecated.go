@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/Paymentbox-com/service-mesh-go/mesh"
+	"github.com/Paymentbox-com/service-mesh/go/mesh"
 )
 
 // warned holds a key and a Target for every deprecated key already logged.

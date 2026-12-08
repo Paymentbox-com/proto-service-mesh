@@ -9,14 +9,14 @@ Templates let many methods share one set of these method options. Deployment gro
 `deployment_group` is the configuration of the `RPCRuntime` that serves the services, as described under
 [RPCRuntime](runtime-types.md#rpcruntime).
 
-These options are defined in `mesh/options.proto` in this repository, and are as follows:
+These options are defined in [`mesh/options.proto`](../../generator/mesh/options.proto), and are as follows:
 
 ```proto
 syntax = "proto3";
 package mesh;
 import "google/protobuf/descriptor.proto";
 
-option go_package = "github.com/Paymentbox-com/proto-service-mesh-go/meshoptions";
+option go_package = "github.com/Paymentbox-com/proto-service-mesh/go/meshoptions";
 
 enum Kind {
   ROUTE = 0;
@@ -100,11 +100,12 @@ service OrderService {
 }
 ```
 
-`mesh/options.proto` belongs to this specification and lives in this repository. A definitions project imports it by
+`mesh/options.proto` belongs to this specification and lives in the generator's module, at
+[`generator/mesh/options.proto`](../../generator/mesh/options.proto). A definitions project imports it by
 that path in its own `.proto` files. Its compiled forms ship with each language-specific implementation of this
-specification. The generator puts the directory of this repository at its own version on the import path of every
+specification. The generator puts its own module directory at its own version on the import path of every
 `protoc` run, and `proto-service-mesh-gen proto-path` prints that directory for plain `protoc` runs, as described under
-[Generator](generator.md#import-path).
+[Generator](../../generator/README.md#import-path).
 
 Until version 1.0, `mesh/options.proto` may change or remove options in a minor version. The latest version of this
 specification and the generator always holds the latest version of the options it supports.
@@ -127,7 +128,7 @@ as written, so `""` sets the key to `""`. No value removes a key.
 
 `transport` is not a valid key, because the `Target`'s `transport` comes from the directory's `transport` option.
 `consumer_group` is not a valid key, because the consumer group is set with the `consumer_group` method option. The
-generator stops with an error for either, as listed under [Generator Errors](generator.md#generator-errors).
+generator stops with an error for either, as listed under [Generator Errors](../../generator/README.md#generator-errors).
 
 ## Templates
 

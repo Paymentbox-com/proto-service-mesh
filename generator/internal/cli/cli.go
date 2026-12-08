@@ -11,9 +11,9 @@ import (
 
 	"google.golang.org/protobuf/types/descriptorpb"
 
-	"github.com/Paymentbox-com/proto-service-mesh-api/internal/gen"
-	"github.com/Paymentbox-com/proto-service-mesh-api/internal/protoc"
-	"github.com/Paymentbox-com/proto-service-mesh-api/internal/specdir"
+	"github.com/Paymentbox-com/proto-service-mesh/generator/internal/gen"
+	"github.com/Paymentbox-com/proto-service-mesh/generator/internal/protoc"
+	"github.com/Paymentbox-com/proto-service-mesh/generator/internal/specdir"
 )
 
 // Usage is the --help text.
@@ -35,13 +35,13 @@ Commands:
       failure, print the error and exit 1. Plain protoc takes it as
         -I "$(proto-service-mesh-gen proto-path)"
       A release build, one installed or run at a version such as
-      github.com/Paymentbox-com/proto-service-mesh-api/cmd/proto-service-mesh-gen@v0.11.0,
+      github.com/Paymentbox-com/proto-service-mesh/generator/cmd/proto-service-mesh-gen@v0.13.0,
       takes the directory of that module version from the Go module cache
       with go mod download -json, downloading it when needed. A development
       build, whose version is (devel) or ends in +dirty, such as go run
       ./cmd/proto-service-mesh-gen in a checkout, takes the root of the
       working directory's module from go list -m when that module is
-      github.com/Paymentbox-com/proto-service-mesh-api, and fails otherwise.
+      github.com/Paymentbox-com/proto-service-mesh/generator, and fails otherwise.
       go is found on PATH.
 
 Flags:

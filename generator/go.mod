@@ -1,4 +1,4 @@
-module github.com/Paymentbox-com/proto-service-mesh-api
+module github.com/Paymentbox-com/proto-service-mesh/generator
 
 go 1.26.6
 

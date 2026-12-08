@@ -1,6 +1,6 @@
 // Package protomesh is the Go library of the Proto Service Mesh API. It carries
 // protobuf messages over any transport that implements the Service Mesh API
-// contract in github.com/Paymentbox-com/service-mesh-go/mesh.
+// contract in github.com/Paymentbox-com/service-mesh/go/mesh.
 //
 // The package holds the non-generated types of the specification: the
 // TransportRouter, the Registry, the RPCRuntime, and MeshError, plus the
