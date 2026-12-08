@@ -12,7 +12,7 @@ definitions become code that uses the
 - [ruby](ruby/): the Ruby library, gem `proto_service_mesh`, module `ProtoServiceMesh`.
 
 Each directory has its own version and is released on its own. Its release
-tags carry the directory's name as a prefix, such as `go/v0.19.1`. The
+tags carry the directory's name as a prefix, such as `go/v0.19.2`. The
 Development section of each directory's README covers development for that
 directory's contents and releasing new versions of the specification,
 generator, or libraries.
